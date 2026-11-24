@@ -9,6 +9,8 @@ public class Team
 
     // City, Name, Abbreviation, etc. come later
 
+    public decimal CapHitFor(int seasonYear) => _contracts.Sum(c => c.SalaryFor(seasonYear));
+
     public Contract SignContract(
         int playerId,
         int firstSeasonYear,
@@ -33,5 +35,16 @@ public class Team
         return contract;
     }
 
-    public decimal CapHitFor(int seasonYear) => _contracts.Sum(c => c.SalaryFor(seasonYear));
+    public void ReleasePlayer(int playerId, int seasonYear)
+    {
+        Contract? activeContract = _contracts.FirstOrDefault(c =>
+            c.PlayerId == playerId && c.IsActiveIn(seasonYear)
+        );
+        if (activeContract is null)
+            throw new InvalidOperationException(
+                $"Cannot release player: no non-terminated contract on this team for the {seasonYear} season"
+            );
+
+        activeContract.Terminate(seasonYear);
+    }
 }

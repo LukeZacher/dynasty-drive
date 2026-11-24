@@ -11,6 +11,7 @@ public class Contract
     public int PlayerId { get; private set; }
     public int FirstSeasonYear => _years[0].SeasonYear;
     public int LastSeasonYear => _years[^1].SeasonYear;
+    public int? TerminatedSeason { get; private set; }
     public IReadOnlyCollection<ContractYear> Years => _years.AsReadOnly();
 
     internal Contract(
@@ -35,11 +36,38 @@ public class Contract
         PlayerId = playerId;
     }
 
-    public decimal SalaryFor(int seasonYear) =>
-        _years.FirstOrDefault(y => y.SeasonYear == seasonYear)?.Salary ?? 0;
-
-    public bool OverlapsWith(Contract other)
+    public decimal SalaryFor(int seasonYear)
     {
-        return FirstSeasonYear <= other.LastSeasonYear && other.FirstSeasonYear <= LastSeasonYear;
+        if (seasonYear >= TerminatedSeason)
+        {
+            return 0;
+        }
+
+        return _years.FirstOrDefault(y => y.SeasonYear == seasonYear)?.Salary ?? 0;
+    }
+
+    // True if this contract is in effect during any season the other contract covers.
+    public bool OverlapsWith(Contract other) => other.Years.Any(y => IsActiveIn(y.SeasonYear));
+
+    public bool IsActiveIn(int seasonYear) =>
+        seasonYear >= FirstSeasonYear
+        && seasonYear <= LastSeasonYear
+        && (TerminatedSeason is null || seasonYear < TerminatedSeason);
+
+    internal void Terminate(int seasonYear)
+    {
+        if (!_years.Any(y => y.SeasonYear == seasonYear))
+            throw new ArgumentOutOfRangeException(
+                nameof(seasonYear),
+                seasonYear,
+                $"Cannot terminate contract: Season {seasonYear} is outside contract's years ({FirstSeasonYear}–{LastSeasonYear})."
+            );
+
+        if (TerminatedSeason is not null)
+            throw new InvalidOperationException(
+                $"Contract was already terminated in {TerminatedSeason}."
+            );
+
+        TerminatedSeason = seasonYear;
     }
 }
