@@ -1,18 +1,25 @@
+using DynastyDrive.Domain.Players;
+
 namespace DynastyDrive.Domain.Teams;
 
 public class Team
 {
     private readonly List<Contract> _contracts = new();
 
-    public int Id { get; private set; }
+    public TeamId Id { get; private set; }
     public IReadOnlyCollection<Contract> Contracts => _contracts.AsReadOnly();
 
     // City, Name, Abbreviation, etc. come later
 
+    public Team()
+    {
+        Id = TeamId.New();
+    }
+
     public decimal CapHitFor(int seasonYear) => _contracts.Sum(c => c.SalaryFor(seasonYear));
 
     public Contract SignContract(
-        int playerId,
+        PlayerId playerId,
         int firstSeasonYear,
         IReadOnlyList<decimal> yearlySalaries,
         decimal salaryCap
@@ -35,7 +42,7 @@ public class Team
         return contract;
     }
 
-    public void ReleasePlayer(int playerId, int seasonYear)
+    public void ReleasePlayer(PlayerId playerId, int seasonYear)
     {
         Contract? activeContract = _contracts.FirstOrDefault(c =>
             c.PlayerId == playerId && c.IsActiveIn(seasonYear)

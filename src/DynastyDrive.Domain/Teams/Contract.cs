@@ -1,3 +1,5 @@
+using DynastyDrive.Domain.Players;
+
 namespace DynastyDrive.Domain.Teams;
 
 public class Contract
@@ -6,21 +8,26 @@ public class Contract
 
     private readonly List<ContractYear> _years = new();
 
-    public int Id { get; private set; }
-    public int TeamId { get; private set; }
-    public int PlayerId { get; private set; }
+    public ContractId Id { get; private set; }
+    public TeamId TeamId { get; private set; }
+    public PlayerId PlayerId { get; private set; }
     public int FirstSeasonYear => _years[0].SeasonYear;
     public int LastSeasonYear => _years[^1].SeasonYear;
     public int? TerminatedSeason { get; private set; }
     public IReadOnlyCollection<ContractYear> Years => _years.AsReadOnly();
 
     internal Contract(
-        int teamId,
-        int playerId,
+        TeamId teamId,
+        PlayerId playerId,
         int firstSeasonYear,
         IReadOnlyList<decimal> yearlySalaries
     )
     {
+        if (teamId == default)
+            throw new ArgumentException("Team ID is required.", nameof(teamId));
+        if (playerId == default)
+            throw new ArgumentException("Player ID is required.", nameof(playerId));
+
         if (yearlySalaries.Count < 1 || yearlySalaries.Count > MaxYears)
             throw new ArgumentException(
                 $"Invalid contract length ({yearlySalaries.Count} years). Must be between 1 and {MaxYears} years.",
@@ -32,6 +39,7 @@ public class Contract
             _years.Add(new ContractYear(firstSeasonYear + i, yearlySalaries[i]));
         }
 
+        Id = ContractId.New();
         TeamId = teamId;
         PlayerId = playerId;
     }

@@ -4,13 +4,13 @@ namespace DynastyDrive.Domain.Players;
 
 public class Player
 {
-    public int Id { get; private set; }
+    public PlayerId Id { get; private set; }
     public string FirstName { get; private set; }
     public string LastName { get; private set; }
     public DateOnly DateOfBirth { get; private set; }
     public Position Position { get; private set; }
     public PlayerStatus Status { get; private set; }
-    public int? TeamId { get; private set; }
+    public TeamId? TeamId { get; private set; }
 
     public Player(string firstName, string lastName, DateOnly dateOfBirth, Position position)
     {
@@ -23,6 +23,7 @@ public class Player
         if (!Enum.IsDefined(position))
             throw new ArgumentOutOfRangeException(nameof(position), position, "Unknown position.");
 
+        Id = PlayerId.New();
         FirstName = firstName;
         LastName = lastName;
         DateOfBirth = dateOfBirth;
