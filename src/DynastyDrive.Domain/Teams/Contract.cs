@@ -44,6 +44,8 @@ public class Contract
         PlayerId = playerId;
     }
 
+    private Contract() { } // Used by EF Core when loading from the database.
+
     public decimal SalaryFor(int seasonYear)
     {
         if (seasonYear >= TerminatedSeason)
