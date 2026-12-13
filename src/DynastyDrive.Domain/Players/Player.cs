@@ -12,6 +12,8 @@ public class Player
     public PlayerStatus Status { get; private set; }
     public TeamId? TeamId { get; private set; }
 
+    public const int MaxNameLength = 50;
+
     public Player(string firstName, string lastName, DateOnly dateOfBirth, Position position)
     {
         if (string.IsNullOrWhiteSpace(firstName))
@@ -22,6 +24,21 @@ public class Player
             throw new ArgumentException("Date of birth is required.", nameof(dateOfBirth));
         if (!Enum.IsDefined(position))
             throw new ArgumentOutOfRangeException(nameof(position), position, "Unknown position.");
+
+        firstName = firstName.Trim();
+        lastName = lastName.Trim();
+
+        if (firstName.Length > MaxNameLength)
+            throw new ArgumentException(
+                $"First name cannot be more than {MaxNameLength} characters.",
+                nameof(firstName)
+            );
+
+        if (lastName.Length > MaxNameLength)
+            throw new ArgumentException(
+                $"Last name cannot be more than {MaxNameLength} characters.",
+                nameof(lastName)
+            );
 
         Id = PlayerId.New();
         FirstName = firstName;

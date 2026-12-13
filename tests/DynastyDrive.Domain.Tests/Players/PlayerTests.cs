@@ -41,4 +41,27 @@ public class PlayerTests
         Assert.Equal(PlayerStatus.Retired, player.Status);
         Assert.Null(player.TeamId);
     }
+
+    [Fact]
+    public void Constructor_FirstNameOverMaxLength_Throws()
+    {
+        string firstName = new string('a', Player.MaxNameLength + 1);
+        string lastName = new string('a', Player.MaxNameLength);
+
+        var ex = Assert.Throws<ArgumentException>(() =>
+        {
+            new Player(firstName, lastName, new DateOnly(2002, 4, 25), Position.RB);
+        });
+
+        Assert.Equal("firstName", ex.ParamName);
+    }
+
+    [Fact]
+    public void Constructor_NamesWithSurroundingWhitespace_AreTrimmed()
+    {
+        var player = new Player("   John ", " Von Pork   ", new DateOnly(2004, 8, 3), Position.WR);
+
+        Assert.Equal("John", player.FirstName);
+        Assert.Equal("Von Pork", player.LastName);
+    }
 }
